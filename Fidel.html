@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sellos – Programa de fidelización</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#10162f;--mu:#5d6585;--ac:#2f4bff;--on:#fff;--bd:#dde2f0;--ok:#0f7b4a;--bad:#c42b2b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1020;--card:#171b33;--tx:#eef0fb;--mu:#98a0c4;--ac:#6f84ff;--on:#0d1020;--bd:#2a3058;--ok:#4ade80;--bad:#ff8080;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:28px;font-weight:800;margin:4px 0 12px}h2{font-size:18px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mu);margin:8px 0 3px}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+button.p,button.s,button.d{padding:11px 14px;border-radius:10px;font:inherit;font-weight:600;margin-top:10px;border:1px solid var(--ac);cursor:pointer}
+button.p{background:var(--ac);color:var(--on)}button.s{background:transparent;color:var(--ac)}button.d{background:transparent;color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.m{color:var(--mu);font-size:14px}
+.msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600}.msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.msg.err{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.stamps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.st{width:38px;height:38px;border-radius:50%;border:2px dashed var(--bd);display:grid;place-items:center;font-weight:800;color:var(--mu)}
+.st.f{background:var(--ac);border:2px solid var(--ac);color:var(--on);transform:rotate(-8deg)}
+.code{font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;border:2px dashed var(--ac);border-radius:12px;padding:8px;margin:8px 0}
+.log{font-size:13px;color:var(--mu);border-top:1px solid var(--bd);padding:6px 0}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<h1>Sellos</h1>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* Conectado a tu proyecto Jonathan. La clave anon es pública por diseño; la seguridad la dan las reglas RLS. */
+const SUPABASE_URL='https://ouakvjwbxfuyzgwhcwyh.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91YWt2andieGZ1eXpnd2hjd3loIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTI1MjQsImV4cCI6MjExMDA4ODUyNH0.CYHpA3JA9VPuMCJU-woq0HoBBOJcshk0edBvmOv76PU';
+
+if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<div class="c"><h2>No se pudo conectar</h2><p>Esta página necesita internet y no funciona dentro de la vista previa de Claude ni abierta como archivo en algunos teléfonos. Ábrela desde su enlace publicado (Netlify o Cloudflare Pages) en el navegador.</p></div>';throw new Error('supabase-js no cargó')}
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
+let tab='cliente',income=0,role=null,biz=null,list=[],logs=[],count=0,found=null,seen=null,msg=null,user=null;
+const say=(t,ok)=>{msg={t,ok}};
+const fmt=t=>new Date(t).toLocaleString('es',{dateStyle:'short',timeStyle:'short'});
+async function rpc(fn,args){const{data,error}=await sb.rpc(fn,args);if(error){say(error.message);draw();return null}return data}
+function go(t){tab=t;msg=null;found=null;seen=null;draw()}
+
+async function load(){
+ const{data:{session}}=await sb.auth.getSession();user=session?session.user:null;role=null;biz=null;
+ if(user){
+  const{data:a}=await sb.from('admins').select('user_id').maybeSingle();
+  if(a){role='admin';const r=await sb.from('businesses').select('*').order('created_at');list=r.data||[];const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);income=((await sb.from('payments').select('amount').gte('paid_at',m0.toISOString())).data||[]).reduce((s,x)=>s+Number(x.amount),0)}
+  else{const r=await sb.from('businesses').select('*').maybeSingle();biz=r.data;role=biz?'owner':'none';
+   if(biz){logs=(await sb.from('log').select('*').order('created_at',{ascending:false}).limit(8)).data||[];
+    count=(await sb.from('clients').select('id',{count:'exact',head:true})).count||0}}
+ }
+ draw();
+}
+sb.auth.onAuthStateChange(()=>{load()});
+
+const LIGHT={'--bg':'#f4f6fb','--card':'#ffffff','--tx':'#10162f','--mu':'#5d6585','--bd':'#dde2f0'};
+const DARK={'--bg':'#0d1020','--card':'#171b33','--tx':'#eef0fb','--mu':'#98a0c4','--bd':'#2a3058'};
+const lum=h=>{const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
+function applyTheme(color,theme){
+ const st=document.documentElement.style;
+ ['--ac','--on',...Object.keys(LIGHT)].forEach(k=>st.removeProperty(k));
+ if(!/^#[0-9a-fA-F]{6}$/.test(color||''))return;
+ Object.entries(theme==='oscuro'?DARK:LIGHT).forEach(([k,v])=>st.setProperty(k,v));
+ st.setProperty('--ac',color);st.setProperty('--on',lum(color)>.4?'#10162f':'#ffffff');
+}
+function draw(){
+ if(tab==='negocio'&&role==='owner'&&biz)applyTheme(biz.color,biz.theme);
+ else if(tab==='cliente'&&seen)applyTheme(seen.color,seen.theme);
+ else applyTheme(null);
+ $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
+ const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
+ $('app').innerHTML=m+(tab==='cliente'?viewCliente():tab==='negocio'?panelNegocio():panelAdmin());
+ msg=null;
+}
+function card(c,b,showCode){
+ let st='';for(let i=1;i<=b.goal;i++)st+=`<div class="st ${i<=c.pts?'f':''}">${i<=c.pts?'✓':i}</div>`;
+ const left=Math.max(0,b.goal-c.pts);
+ return `<div class="c"><h2>${esc(c.name)}</h2><div class="m">${esc(b.name||b.business)}</div><div class="stamps">${st}</div>
+ <div>${c.pts>=b.goal?`<b>¡Premio listo!</b> ${esc(b.reward)}`:`Te faltan <b>${left}</b> punto${left===1?'':'s'} para: ${esc(b.reward)}`}</div>
+ <div class="m" style="margin-top:8px">Visitas: ${c.visits} · Puntos: ${c.pts}</div>
+ ${showCode?`<label>Tu código para invitar amigos</label><div class="code">${esc(c.code)}</div><div class="m">Cuando tu amigo se registre con tu código y haga su primera visita, ganas +${b.ref_pts} puntos.</div>`:`<div class="m">Código del cliente: <b>${esc(c.code)}</b></div>`}</div>`;
+}
+
+/* CLIENTE (público) */
+function viewCliente(){
+ let o=`<div class="c"><h2>Consulta tus puntos</h2><label for="cp">Tu teléfono</label><input id="cp" inputmode="tel">
+ <label for="cc">Tu código (te lo dieron al registrarte)</label><input id="cc" autocapitalize="characters"><button class="p" onclick="buscarCliente()">Ver mis puntos</button></div>`;
+ if(seen)o+=card(seen,{name:seen.business,business:seen.business,goal:seen.goal,reward:seen.reward,ref_pts:seen.ref_pts},true);
+ return o;
+}
+async function buscarCliente(){
+ const d=await rpc('client_lookup',{p_phone:v('cp'),p_code:v('cc')});
+ if(d===null&&!msg)say('No encontramos ese teléfono con ese código.');
+ seen=d;draw();
+}
+
+/* LOGIN */
+function panelNegocio(){
+ if(!user)return viewLogin('negocio');
+ if(role==='owner')return viewOwner();
+ if(role==='admin')return `<div class="c"><h2>Esta cuenta es de administrador</h2><p>Para crear negocios, registrar pagos o cambiar reglas, usa la pestaña Admin.</p><button class="p" onclick="go('admin')">Ir a Admin</button></div>`;
+ return viewNone();
+}
+function panelAdmin(){
+ if(!user)return viewLogin('admin');
+ if(role==='admin')return viewAdmin();
+ return `<div class="c"><h2>Solo para el administrador</h2><p>Tu cuenta es de un negocio. Entra a la pestaña Negocio.</p><button class="p" onclick="go('negocio')">Ir a Negocio</button> <button class="s" onclick="salir()">Salir</button></div>`;
+}
+function viewLogin(t){const adm=t==='admin';return `<div class="c"><h2>${adm?'Acceso de administrador':'Entrar a mi negocio'}</h2><label for="em">Correo</label><input id="em" type="email" autocomplete="email">
+ <label for="pw">Contraseña (mínimo 8 caracteres)</label><input id="pw" type="password" autocomplete="current-password">
+ <div class="row"><button class="p" onclick="entrar()">Entrar</button>${adm?'':'<button class="s" onclick="crear()">Crear cuenta</button>'}</div>
+ <div class="m">${adm?'Usa el correo y la contraseña del administrador.':'Usa el mismo correo que le diste al administrador.'}</div></div>`}
+async function entrar(){const{error}=await sb.auth.signInWithPassword({email:v('em'),password:v('pw')});if(error){say('Correo o contraseña incorrectos.');draw()}}
+async function crear(){
+ const{error}=await sb.auth.signUp({email:v('em'),password:v('pw')});
+ say(error?error.message:'Cuenta creada. Revisa tu correo para confirmarla y luego entra.',!error);draw();
+}
+async function salir(){await sb.auth.signOut()}
+function passCard(){return `<div class="c"><h2>Cambiar mi contraseña</h2>
+ <label for="p1">Nueva contraseña (mínimo 8 caracteres)</label><input id="p1" type="password" autocomplete="new-password">
+ <label for="p2">Repite la nueva contraseña</label><input id="p2" type="password" autocomplete="new-password">
+ <button class="p" onclick="cambiarPass()">Guardar contraseña</button></div>`}
+async function cambiarPass(){
+ const a=$('p1').value,b=$('p2').value;
+ if(a.length<8){say('La contraseña debe tener al menos 8 caracteres.');return draw()}
+ if(a!==b){say('Las contraseñas no coinciden.');return draw()}
+ const{error}=await sb.auth.updateUser({password:a});
+ say(error?'No se pudo cambiar: '+error.message:'Contraseña actualizada.',!error);draw();
+}
+const viewNone=()=>`<div class="c"><h2>Aún no tienes un negocio asignado</h2><p>Pide al administrador que registre tu correo (${esc(user.email)}) en tu negocio.</p><button class="s" onclick="salir()">Salir</button></div>`;
+
+/* DUEÑO */
+function rulesForm(b,can,adm){
+ const d=can?'':'disabled';
+ return `<div class="c"><h2>Reglas del programa</h2>${can?'':'<div class="m">Solo el administrador puede cambiar estas reglas.</div>'}
+ ${adm?`<label>Nombre</label><input id="f_name_${b.id}" value="${esc(b.name)}"><label>Correo del dueño</label><input id="f_mail_${b.id}" value="${esc(b.owner_email||'')}">
+ <label>Mensualidad (precio)</label><input id="f_price_${b.id}" type="number" min="0" step="0.01" value="${b.monthly_price}">
+ <label>Color principal del negocio</label><input id="f_color_${b.id}" type="color" value="${esc(b.color||'#2f4bff')}" style="height:46px;padding:4px" oninput="prev('${b.id}')">
+ <label>Fondo</label><select id="f_theme_${b.id}" onchange="prev('${b.id}')"><option value="claro" ${b.theme==='oscuro'?'':'selected'}>Claro</option><option value="oscuro" ${b.theme==='oscuro'?'selected':''}>Oscuro</option></select>
+ <div id="pv_${b.id}" style="margin-top:10px"></div>`:''}
+ <label>Visitas para ganar el premio</label><input id="f_goal_${b.id}" type="number" min="2" value="${b.goal}" ${d}>
+ <label>Premio (descuento o sesión gratis)</label><input id="f_reward_${b.id}" value="${esc(b.reward)}" ${d}>
+ <label>Puntos por referido (tras su primera visita)</label><input id="f_ref_${b.id}" type="number" min="0" value="${b.ref_pts}" ${d}>
+ <label>Horas mínimas entre visitas</label><input id="f_cool_${b.id}" type="number" min="0" value="${b.cooldown_h}" ${d}>
+ <label>Máximo de referidos pagados por cliente al mes</label><input id="f_cap_${b.id}" type="number" min="1" value="${b.ref_cap}" ${d}>
+ ${can?`<button class="p" onclick="guardar('${b.id}',${adm})">Guardar reglas</button>`:''}</div>`;
+}
+async function guardar(id,adm){
+ const g=k=>v('f_'+k+'_'+id);
+ const r={goal:+g('goal'),reward:g('reward'),ref_pts:+g('ref'),cooldown_h:+g('cool'),ref_cap:+g('cap')};
+ if(adm){const{error}=await sb.from('businesses').update({...r,name:g('name'),owner_email:g('mail'),monthly_price:+g('price')||0,color:g('color'),theme:g('theme')}).eq('id',id);
+  say(error?'Valores inválidos: '+error.message:'Reglas guardadas.',!error)}
+ else{const d=await rpc('update_rules',{p_goal:r.goal,p_reward:r.reward,p_ref_pts:r.ref_pts,p_cooldown:r.cooldown_h,p_cap:r.ref_cap});if(d)say('Reglas guardadas.',true)}
+ await load();
+}
+function viewOwner(){
+ let o=`<div class="c row" style="align-items:center"><div><h2 style="margin:0">${esc(biz.name)}</h2><div class="m">${count} cliente${count===1?'':'s'}${biz.active?'':' · Suspendido'}</div></div><button class="s" style="flex:0" onclick="salir()">Salir</button></div>
+ ${aviso()}<div class="c"><h2>Registrar cliente nuevo</h2><label for="rn">Nombre</label><input id="rn"><label for="rp">Teléfono</label><input id="rp" inputmode="tel">
+ <label for="rr">Código de quien lo invitó (opcional)</label><input id="rr" autocapitalize="characters"><button class="p" onclick="registrar()">Registrar</button></div>
+ <div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp"><button class="p" onclick="buscar()">Buscar</button></div>`;
+ if(found)o+=card(found,biz,false)+`<div class="row"><button class="p" onclick="visita()">Sumar 1 visita</button><button class="s" ${found.pts>=biz.goal?'':'disabled'} onclick="canjear()">Canjear premio</button></div>`;
+ o+=rulesForm(biz,biz.owner_edit,false);
+ o+=`<div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div>`;
+ return o+passCard();
+}
+async function registrar(){
+ const d=await rpc('register_client',{p_name:v('rn'),p_phone:v('rp'),p_ref:v('rr')||null});
+ if(d){found=d;say(`Cliente registrado. Su código es ${d.code}.`,true);await load()}
+}
+async function buscar(){
+ const q=v('bp'),dig=q.replace(/\D/g,'');
+ const{data}=await sb.from('clients').select('*').or(`code.eq.${q.toUpperCase().replace(/[^A-Z0-9]/g,'')},phone.eq.${dig||'x'}`).limit(1);
+ found=data&&data[0]||null;if(!found)say('No encontramos a ese cliente.');draw();
+}
+async function visita(){const d=await rpc('add_visit',{p_client:found.id});if(d){found=d;say('Visita registrada.',true);await load()}}
+async function canjear(){
+ if(!confirm(`¿Entregar “${biz.reward}” a ${found.name}? Se descontarán ${biz.goal} puntos.`))return;
+ const d=await rpc('redeem',{p_client:found.id});if(d){found=d;say('Premio canjeado.',true);await load()}
+}
+
+/* ADMIN (tú) */
+function viewAdmin(){
+ let o=`<div class="c row" style="align-items:center"><div><h2 style="margin:0">Administrador</h2><div class="m">Cobrado este mes: ${money(income)} · Vencidos: ${list.filter(b=>days(b)<-3).length}</div></div><button class="s" style="flex:0" onclick="salir()">Salir</button></div>
+ <div class="c"><h2>Nuevo negocio</h2><label for="nn">Nombre</label><input id="nn"><label for="ne">Correo del dueño</label><input id="ne" type="email"><button class="p" onclick="crearNeg()">Crear negocio</button></div>`;
+ o+=list.map(b=>`<div class="c"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(b.name)}</h2><span class="pill" style="flex:0">${b.active?'Activo':'Suspendido'}</span></div>
+ <div class="m">${esc(b.owner_email||'sin dueño')}</div>
+ <div class="m"><b>${estado(b)}</b> · Mensualidad: ${money(b.monthly_price)}</div>
+ <div class="row"><button class="s" onclick="alt('${b.id}','active',${!b.active})">${b.active?'Suspender':'Activar'}</button><button class="s" onclick="alt('${b.id}','owner_edit',${!b.owner_edit})">${b.owner_edit?'Quitar edición al dueño':'Permitir edición al dueño'}</button></div>
+ <div class="c" style="margin-top:10px"><b>Registrar pago</b>
+ <div class="row"><select id="pm_${b.id}"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>
+ <select id="pt_${b.id}"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
+ <label>Monto cobrado</label><input id="pa_${b.id}" type="number" min="0" step="0.01" value="${b.monthly_price}">
+ <button class="p" onclick="pagar('${b.id}')">Registrar pago</button></div>
+ <details ontoggle="if(this.open)prev('${b.id}')"><summary style="margin-top:10px;cursor:pointer">Editar reglas, precio y colores</summary>${rulesForm(b,true,true).replace('<div class="c">','<div>')}</details>
+ <button class="d" onclick="borrar('${b.id}')">Eliminar negocio</button></div>`).join('');
+ return o+passCard();
+}
+async function crearNeg(){
+ if(!v('nn')||!v('ne')){say('Escribe nombre y correo del dueño.');return draw()}
+ const{error}=await sb.from('businesses').insert({name:v('nn'),owner_email:v('ne').toLowerCase()});
+ say(error?error.message:'Negocio creado.',!error);await load();
+}
+async function alt(id,k,val){await sb.from('businesses').update({[k]:val}).eq('id',id);await load()}
+async function borrar(id){
+ if(!confirm('¿Eliminar este negocio y todos sus clientes? No se puede deshacer.'))return;
+ await sb.from('businesses').delete().eq('id',id);await load();
+}
+function prev(id){
+ const c=$('f_color_'+id).value,t=$('f_theme_'+id).value,P=t==='oscuro'?DARK:LIGHT,on=lum(c)>.4?'#10162f':'#ffffff';
+ $('pv_'+id).innerHTML=`<div style="background:${P['--bg']};border:1px solid ${P['--bd']};border-radius:12px;padding:12px"><div style="background:${P['--card']};color:${P['--tx']};border:1px solid ${P['--bd']};border-radius:10px;padding:10px"><b>Vista previa</b><div style="color:${P['--mu']};font-size:13px">Así verá su programa</div><div style="margin-top:8px"><span style="display:inline-block;background:${c};color:${on};border-radius:99px;width:30px;height:30px;line-height:30px;text-align:center;font-weight:800">✓</span> <span style="display:inline-block;background:${c};color:${on};border-radius:10px;padding:6px 12px;font-weight:600">Sumar 1 visita</span></div></div></div>`;
+}
+const money=n=>'$'+Number(n||0).toFixed(2);
+const days=b=>Math.ceil((new Date(b.paid_until+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5);
+function estado(b){
+ const d=days(b);
+ if(!b.active)return 'Suspendido manualmente';
+ if(d>=0)return `Vence el ${b.paid_until} (${d===0?'hoy':'en '+d+' día'+(d===1?'':'s')})`;
+ return d>=-3?`Vencida hace ${-d} día${d===-1?'':'s'} (en gracia)`:'Vencida: bloqueado automáticamente';
+}
+function aviso(){
+ const d=days(biz);if(d>5)return '';
+ return `<div class="msg err">${d<0?'Tu suscripción venció'+(d<-3?' y el sistema está bloqueado. Paga tu mensualidad para volver a usarlo.':'. Paga pronto para evitar el bloqueo.'):'Tu suscripción vence '+(d===0?'hoy':'en '+d+' día'+(d===1?'':'s'))+'.'}</div>`;
+}
+async function pagar(id){
+ const a=+$('pa_'+id).value;
+ if(!(a>=0)){say('Escribe el monto cobrado.');return draw()}
+ const d=await rpc('register_payment',{p_biz:id,p_amount:a,p_method:$('pt_'+id).value,p_months:+$('pm_'+id).value});
+ if(d){say('Pago registrado. Vence el '+d.paid_until+'.',true);await load()}
+}
+load();
+</script>
+</body>
+</html>
