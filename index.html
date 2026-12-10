@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sellos – Programa de fidelización</title>
+<title>Plan Fidelity – Programa de fidelización</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--tx:#10162f;--mu:#5d6585;--ac:#2f4bff;--on:#fff;--bd:#dde2f0;--ok:#0f7b4a;--bad:#c42b2b;color-scheme:light}
@@ -32,7 +32,7 @@ button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--ac);outline-of
 </head>
 <body>
 <main>
-<h1>Sellos</h1>
+<h1>Plan Fidelity</h1>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 </main>
@@ -46,7 +46,7 @@ if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<div
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
-let tab='cliente',income=0,role=null,biz=null,list=[],logs=[],count=0,found=null,seen=null,msg=null,user=null;
+let tab='cliente',income=0,role=null,biz=null,list=[],logs=[],count=0,found=null,seen=null,msg=null,user=null,recovering=false;
 const say=(t,ok)=>{msg={t,ok}};
 const fmt=t=>new Date(t).toLocaleString('es',{dateStyle:'short',timeStyle:'short'});
 async function rpc(fn,args){const{data,error}=await sb.rpc(fn,args);if(error){say(error.message);draw();return null}return data}
@@ -63,7 +63,7 @@ async function load(){
  }
  draw();
 }
-sb.auth.onAuthStateChange(()=>{load()});
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recovering=true;load()});
 
 const LIGHT={'--bg':'#f4f6fb','--card':'#ffffff','--tx':'#10162f','--mu':'#5d6585','--bd':'#dde2f0'};
 const DARK={'--bg':'#0d1020','--card':'#171b33','--tx':'#eef0fb','--mu':'#98a0c4','--bd':'#2a3058'};
@@ -81,6 +81,7 @@ function draw(){
  else applyTheme(null);
  $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
  const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
+ if(recovering){$('app').innerHTML=m+recoverCard();msg=null;return}
  $('app').innerHTML=m+(tab==='cliente'?viewCliente():tab==='negocio'?panelNegocio():panelAdmin());
  msg=null;
 }
@@ -121,11 +122,30 @@ function panelAdmin(){
 function viewLogin(t){const adm=t==='admin';return `<div class="c"><h2>${adm?'Acceso de administrador':'Entrar a mi negocio'}</h2><label for="em">Correo</label><input id="em" type="email" autocomplete="email">
  <label for="pw">Contraseña (mínimo 8 caracteres)</label><input id="pw" type="password" autocomplete="current-password">
  <div class="row"><button class="p" onclick="entrar()">Entrar</button>${adm?'':'<button class="s" onclick="crear()">Crear cuenta</button>'}</div>
+ <div class="m" style="margin-top:10px"><a href="#" onclick="olvide();return false">¿Olvidaste tu contraseña?</a></div>
  <div class="m">${adm?'Usa el correo y la contraseña del administrador.':'Usa el mismo correo que le diste al administrador.'}</div></div>`}
 async function entrar(){const{error}=await sb.auth.signInWithPassword({email:v('em'),password:v('pw')});if(error){say('Correo o contraseña incorrectos.');draw()}}
 async function crear(){
  const{error}=await sb.auth.signUp({email:v('em'),password:v('pw')});
  say(error?error.message:'Cuenta creada. Revisa tu correo para confirmarla y luego entra.',!error);draw();
+}
+async function olvide(){
+ const e=v('em');
+ if(!e){say('Escribe tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?".');return draw()}
+ await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
+ say('Si ese correo está registrado, te enviamos un enlace para crear una contraseña nueva. Revisa también spam.',true);draw();
+}
+function recoverCard(){return `<div class="c"><h2>Crear contraseña nueva</h2>
+ <label for="r1">Nueva contraseña (mínimo 8 caracteres)</label><input id="r1" type="password" autocomplete="new-password">
+ <label for="r2">Repite la nueva contraseña</label><input id="r2" type="password" autocomplete="new-password">
+ <button class="p" onclick="guardarRec()">Guardar y entrar</button></div>`}
+async function guardarRec(){
+ const a=$('r1').value,b=$('r2').value;
+ if(a.length<8){say('La contraseña debe tener al menos 8 caracteres.');return draw()}
+ if(a!==b){say('Las contraseñas no coinciden.');return draw()}
+ const{error}=await sb.auth.updateUser({password:a});
+ if(error){say('No se pudo cambiar: '+error.message);return draw()}
+ recovering=false;history.replaceState(null,'',location.pathname);say('Contraseña actualizada. Ya puedes usar tu cuenta.',true);load();
 }
 async function salir(){await sb.auth.signOut()}
 function passCard(){return `<div class="c"><h2>Cambiar mi contraseña</h2>
