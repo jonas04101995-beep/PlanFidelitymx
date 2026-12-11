@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plan Fidelity – Programa de fidelización</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--tx:#10162f;--mu:#5d6585;--ac:#2f4bff;--on:#fff;--bd:#dde2f0;--ok:#0f7b4a;--bad:#c42b2b;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1020;--card:#171b33;--tx:#eef0fb;--mu:#98a0c4;--ac:#6f84ff;--on:#0d1020;--bd:#2a3058;--ok:#4ade80;--bad:#ff8080;color-scheme:dark}}
@@ -28,14 +28,71 @@ button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--ac);outline-of
 .code{font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;border:2px dashed var(--ac);border-radius:12px;padding:8px;margin:8px 0}
 .log{font-size:13px;color:var(--mu);border-top:1px solid var(--bd);padding:6px 0}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+
+/* ===== Portada (pantallas de entrada) ===== */
+.hero>img,.hero>.mm,.foot{display:none}.two>div{margin:0}
+body.landing{background:#021632;font-family:'Plus Jakarta Sans','Bricolage Grotesque',system-ui,sans-serif;--bg:#031737;--card:transparent;--tx:#fff;--mu:#C7D3F7;--bd:rgba(100,150,255,.7);--ac:#0A4DFF;--on:#fff;color-scheme:dark;color:#fff}
+body.landing h1{display:none}
+body.landing .tabs{gap:0;border:1px solid rgba(90,140,255,.5);overflow:hidden}
+body.landing .tabs button{background:transparent;border:0;border-radius:0;color:#E6ECFF}
+body.landing .tabs button.on{background:#0A4DFF;color:#fff}
+body.landing .c{background:transparent;border:0;padding:0;margin:0}
+body.landing h2{font-weight:800;margin:0 0 .3em}
+body.landing .m{color:#C7D3F7}
+body.landing label{color:#fff;font-weight:700}
+body.landing input{background:rgba(2,10,40,.75);border-color:rgba(100,150,255,.7);color:#fff}
+body.landing input::placeholder{color:#6F86C4}
+body.landing button.p{background:linear-gradient(180deg,#1B63FF,#0038F0);border:0;width:100%;color:#fff;font-weight:800}
+body.landing button.s{color:#fff;border-color:rgba(120,160,255,.7);width:100%}
+body.landing a{color:#F5B93A}
+body.landing .row button{margin-top:1em;align-self:stretch}
+body.landing .row{align-items:stretch}
+@media (min-width:900px){
+ body.landing .hero{position:relative;width:100%;aspect-ratio:1586/992;container-type:inline-size;overflow:hidden;background:#021632}
+ body.landing .hero>img.bg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ body.landing main{position:absolute;left:54.1%;top:15.3%;width:43.2%;height:66.9%;max-width:none;margin:0;padding:2.2cqw 2.6cqw;overflow:auto;border-radius:3.2cqw;border:.15cqw solid rgba(70,130,255,.85);background:linear-gradient(180deg,#0A2146,#031737);box-shadow:0 0 3cqw rgba(30,90,255,.45);font-size:1.5cqw}
+ body.landing .tabs{border-radius:.8em;margin-bottom:1.1em}
+ body.landing .tabs button{padding:.8em;font-size:1em}
+ body.landing h2{font-size:2em;margin:0 0 .15em}
+ body.landing .m{font-size:.9em}
+ body.landing label{font-size:.93em;margin:.7em 0 .3em}
+ body.landing input{padding:.65em .8em;border-radius:.7em;font-size:1em}
+ body.landing button.p{padding:.65em;font-size:1.25em;border-radius:.8em;margin-top:1em;box-shadow:0 .5em 1.3em rgba(10,70,255,.45)}
+ body.landing button.s{padding:.8em;font-size:1em;border-radius:.8em}
+ body.landing .msg{font-size:.9em}
+}
+@media (max-width:899px){
+ body.landing .hero{max-width:520px;margin:0 auto}
+ body.landing .hero>img.mt{display:block;width:100%;height:auto}
+ body.landing .hero>.mm{display:block;position:relative}
+ body.landing .mm img{display:block;width:100%;height:auto}
+ body.landing .mm::before{content:"";position:absolute;left:0;right:0;top:0;height:15%;background:linear-gradient(180deg,#021632,rgba(2,22,50,0))}
+ body.landing main{position:relative;z-index:2;max-width:none;margin:-11.3% 4.1% 0;padding:16px;border-radius:22px;border:1px solid rgba(70,130,255,.85);background:linear-gradient(180deg,rgba(10,33,70,.94),rgba(3,23,55,.96));box-shadow:0 0 28px rgba(30,90,255,.45),0 18px 30px rgba(0,0,0,.4);font-size:15px}
+ body.landing .tabs{border-radius:10px;margin-bottom:12px}
+ body.landing .tabs button{padding:10px 6px;font-size:13px}
+ body.landing h2{font-size:20px;margin:0 0 12px}
+ body.landing label{font-size:12px;margin:0 0 4px}
+ body.landing input{height:44px;padding:0 10px;border-radius:10px;font-size:15px}
+ body.landing button.p{height:48px;padding:0;font-size:16px;border-radius:12px;margin-top:12px;box-shadow:0 8px 20px rgba(10,70,255,.5)}
+ body.landing button.s{padding:10px;font-size:14px;border-radius:12px}
+ body.landing .two{display:flex;gap:10px;margin-bottom:0}.two>div{flex:1;min-width:0}.two>div:first-child{flex:1.3}
+ body.landing .foot{display:block;margin:0;padding:18px 16px 24px;text-align:center;color:#C7D3F7;font-size:13px}
+ body.landing .row{gap:8px}
+}
 </style>
 </head>
 <body>
+<div class="hero">
+<img class="bg" src="fondo-escritorio.jpg" alt="Plan Fidelity MX: cada compra cuenta">
+<img class="mt" src="movil-arriba.jpg" alt="Plan Fidelity MX: cada compra cuenta. Acumula, canjea, regresa">
+<div class="mm"><img src="movil-centro.jpg" alt="Tarjeta de lealtad con estrella, monedas y regalo"></div>
 <main>
 <h1>Plan Fidelity</h1>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 </main>
+<p class="foot">Plan Fidelity MX · Tu lealtad tiene recompensa</p>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* Conectado a tu proyecto Jonathan. La clave anon es pública por diseño; la seguridad la dan las reglas RLS. */
@@ -81,6 +138,7 @@ function draw(){
  else applyTheme(null);
  $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
  const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
+ document.body.classList.toggle('landing',!recovering&&(tab==='cliente'?!seen:!user));
  if(recovering){$('app').innerHTML=m+recoverCard();msg=null;return}
  $('app').innerHTML=m+(tab==='cliente'?viewCliente():tab==='negocio'?panelNegocio():panelAdmin());
  msg=null;
@@ -96,8 +154,8 @@ function card(c,b,showCode){
 
 /* CLIENTE (público) */
 function viewCliente(){
- let o=`<div class="c"><h2>Consulta tus puntos</h2><label for="cp">Tu teléfono</label><input id="cp" inputmode="tel">
- <label for="cc">Tu código (te lo dieron al registrarte)</label><input id="cc" autocapitalize="characters"><button class="p" onclick="buscarCliente()">Ver mis puntos</button></div>`;
+ let o=`<div class="c"><h2>Consulta tus puntos</h2><p class="m" style="margin:0 0 6px">Ingresa tus datos para conocer tus recompensas.</p><div class="two"><div><label for="cp">Tu teléfono</label><input id="cp" inputmode="tel" placeholder="442 123 4567"></div>
+ <div><label for="cc">Tu código</label><input id="cc" autocapitalize="characters" placeholder="K7M2QX"></div></div><button class="p" onclick="buscarCliente()">Ver mis puntos</button></div>`;
  if(seen)o+=card(seen,{name:seen.business,business:seen.business,goal:seen.goal,reward:seen.reward,ref_pts:seen.ref_pts},true);
  return o;
 }
