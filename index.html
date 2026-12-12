@@ -6,26 +6,34 @@
 <title>Plan Fidelity – Programa de fidelización</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--tx:#10162f;--mu:#5d6585;--ac:#2f4bff;--on:#fff;--bd:#dde2f0;--ok:#0f7b4a;--bad:#c42b2b;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1020;--card:#171b33;--tx:#eef0fb;--mu:#98a0c4;--ac:#6f84ff;--on:#0d1020;--bd:#2a3058;--ok:#4ade80;--bad:#ff8080;color-scheme:dark}}
+:root{--bg:#031737;--card:#0A2146;--tx:#ffffff;--mu:#C7D3F7;--ac:#0A4DFF;--on:#ffffff;--bd:rgba(70,130,255,.5);--ok:#7CF0B0;--bad:#FF9A9A;--coin:radial-gradient(circle at 35% 28%,#FFF0B0,#F5B93A 55%,#C98A10);--coinon:#6A4300;--hero:linear-gradient(120deg,#0B2A7A,#031737 70%);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 90% -5%,color-mix(in srgb,var(--ac) 38%,transparent),transparent 60%),radial-gradient(700px 500px at -5% 60%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.45 'Plus Jakarta Sans','Bricolage Grotesque',system-ui,sans-serif}
 main{max-width:560px;margin:0 auto;padding:16px}
-h1{font-size:28px;font-weight:800;margin:4px 0 12px}h2{font-size:18px;margin:0 0 10px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+body:not(.landing) main{max-width:980px}
+h1{font-size:24px;font-weight:800;margin:4px 0 12px;display:flex;align-items:center;gap:12px}h1 small{font-size:11px;font-weight:500;color:var(--mu);align-self:flex-start;margin-left:2px;margin-top:6px}h2{font-size:18px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
 .tabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
-.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.c{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,transparent),color-mix(in srgb,var(--bg) 92%,transparent));border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 0 26px color-mix(in srgb,var(--ac) 22%,transparent),0 14px 30px rgba(0,0,0,.28)}
+.grid{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:0}.grid>.c,.grid>div{flex:1 1 300px;min-width:0}
+.hero2{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--bd);background:var(--hero);padding:18px;margin-bottom:16px;min-height:112px}
+.hero2>img{position:absolute;right:0;top:0;height:100%;width:40%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.hero2{color:#fff}.hero2 .m{color:#DCE6FF}.hero2 button.s{color:#fff;border-color:rgba(255,255,255,.6)}.hero2>div{position:relative}.hero2 h2{font-size:26px;font-weight:800;margin:0 0 2px}.hero2 button{margin-top:10px;min-height:38px;font-size:13px}
+.stat{display:flex;align-items:center;gap:12px}.stat b{font-size:26px;font-weight:800;display:block}.stat .ic{width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--ac) 25%,transparent);display:grid;place-items:center;flex:none}
+.coin{width:56px;height:56px;border-radius:50%;background:var(--coin);box-shadow:0 6px 12px rgba(0,0,0,.4);display:grid;place-items:center;font-weight:800;color:var(--coinon);font-size:22px;flex:none}
+.gift{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;background:rgba(245,185,58,.1);border:1px solid rgba(245,185,58,.5)}.gift img{width:84px;height:78px;object-fit:cover;border-radius:12px}.gift b{color:#F5B93A}
+.sub{padding:14px;border-radius:16px;background:color-mix(in srgb,var(--tx) 6%,transparent);border:1px solid var(--bd);margin-top:12px}
 label{display:block;font-size:14px;color:var(--mu);margin:8px 0 3px}
-input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
-button.p,button.s,button.d{padding:11px 14px;border-radius:10px;font:inherit;font-weight:600;margin-top:10px;border:1px solid var(--ac);cursor:pointer}
-button.p{background:var(--ac);color:var(--on)}button.s{background:transparent;color:var(--ac)}button.d{background:transparent;color:var(--bad);border-color:var(--bad)}
+input,select{width:100%;padding:11px;min-height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--inbg,color-mix(in srgb,var(--bg) 55%,#000));color:var(--tx);font:inherit}
+button.p,button.s,button.d{padding:11px 14px;min-height:46px;border-radius:12px;font:inherit;font-weight:800;margin-top:10px;border:1px solid var(--ac);cursor:pointer}
+button.p{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac) 60%,color-mix(in srgb,var(--ac) 82%,#000));color:var(--on);border:0;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 45%,transparent)}button.s{background:transparent;color:var(--tx);border-color:color-mix(in srgb,var(--ac) 70%,#fff)}button.d{background:transparent;color:var(--bad);border-color:var(--bad)}
 button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.m{color:var(--mu);font-size:14px}
 .msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600}.msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.msg.err{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
 .stamps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.st{width:38px;height:38px;border-radius:50%;border:2px dashed var(--bd);display:grid;place-items:center;font-weight:800;color:var(--mu)}
-.st.f{background:var(--ac);border:2px solid var(--ac);color:var(--on);transform:rotate(-8deg)}
-.code{font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;border:2px dashed var(--ac);border-radius:12px;padding:8px;margin:8px 0}
+.st{width:44px;height:44px;border-radius:50%;border:2px dashed var(--bd);display:grid;place-items:center;font-weight:800;color:var(--mu)}
+.st.f{background:var(--coin);border:0;color:var(--coinon);box-shadow:0 6px 12px rgba(0,0,0,.4),inset 0 -2px 3px rgba(0,0,0,.25)}
+.code{font-size:30px;font-weight:800;letter-spacing:.14em;text-align:center;border:2px dashed #F5B93A;color:#F5B93A;border-radius:14px;padding:10px;margin:10px 0}
 .log{font-size:13px;color:var(--mu);border-top:1px solid var(--bd);padding:6px 0}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
 
@@ -87,7 +95,7 @@ body.landing .row{align-items:stretch}
 <img class="mt" src="movil-arriba.jpg" alt="Plan Fidelity MX: cada compra cuenta. Acumula, canjea, regresa">
 <div class="mm"><img src="movil-centro.jpg" alt="Tarjeta de lealtad con estrella, monedas y regalo"></div>
 <main>
-<h1>Plan Fidelity</h1>
+<h1 id="hl"></h1>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 </main>
@@ -122,13 +130,22 @@ async function load(){
 }
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recovering=true;load()});
 
+let _sid=0;
+function star3d(w){const u='s'+(++_sid),cx=50,R=44,r=19,P=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r:R;P.push([cx+d*Math.cos(a),52+d*Math.sin(a)])}
+ const f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '),t=P.map((p,i)=>`<polygon points="50,52 ${p[0].toFixed(1)},${p[1].toFixed(1)} ${P[(i+1)%10][0].toFixed(1)},${P[(i+1)%10][1].toFixed(1)}" fill="url(#${i%2?'d':'l'}${u})"/>`).join('');
+ return `<svg width="${w}" height="${Math.round(w*1.06)}" viewBox="0 0 100 106" aria-hidden="true" style="filter:drop-shadow(0 5px 6px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(245,185,58,.35));flex:none"><defs><linearGradient id="l${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#E69A0C"/></linearGradient><linearGradient id="d${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5B93A"/><stop offset=".6" stop-color="#C98A10"/><stop offset="1" stop-color="#8A5A00"/></linearGradient></defs><polygon points="${P.map(p=>p[0].toFixed(1)+','+(p[1]+5).toFixed(1)).join(' ')}" fill="#8A5A00" stroke="#8A5A00" stroke-width="5" stroke-linejoin="round"/><polygon points="${f(P)}" fill="#C98A10" stroke="#FFD866" stroke-width="3" stroke-linejoin="round"/>${t}<polygon points="${f(P)}" fill="none" stroke="#FFE9A0" stroke-width="1.2" stroke-linejoin="round" opacity=".9"/><ellipse cx="38" cy="30" rx="9" ry="4" fill="#fff" opacity=".55" transform="rotate(-35 38 30)"/></svg>`}
+const hero2=(t,sub,btn)=>`<div class="hero2"><img src="regalo.jpg" alt=""><div>${t}<div class="m">${sub}</div>${btn?'<button class="s" onclick="salir()">Salir</button>':''}</div></div>`;
 const LIGHT={'--bg':'#f4f6fb','--card':'#ffffff','--tx':'#10162f','--mu':'#5d6585','--bd':'#dde2f0'};
 const DARK={'--bg':'#0d1020','--card':'#171b33','--tx':'#eef0fb','--mu':'#98a0c4','--bd':'#2a3058'};
 const lum=h=>{const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
 function applyTheme(color,theme){
  const st=document.documentElement.style;
- ['--ac','--on',...Object.keys(LIGHT)].forEach(k=>st.removeProperty(k));
- if(!/^#[0-9a-fA-F]{6}$/.test(color||''))return;
+ ['--ac','--on','--coin','--coinon','--hero','--inbg',...Object.keys(LIGHT)].forEach(k=>st.removeProperty(k));
+ if(!/^#[0-9a-fA-F]{6}$/.test(color||'')||color.toLowerCase()==='#2f4bff')return;
+ st.setProperty('--coin',`radial-gradient(circle at 35% 28%,color-mix(in srgb,${color} 50%,#fff),${color} 58%,color-mix(in srgb,${color} 65%,#000))`);
+ st.setProperty('--hero',`linear-gradient(120deg,color-mix(in srgb,${color} 65%,#000),var(--bg) 75%)`);
+ if(theme!=='oscuro')st.setProperty('--inbg','#ffffff');
+ st.setProperty('--coinon',lum(color)>.4?'#10162f':'#ffffff');
  Object.entries(theme==='oscuro'?DARK:LIGHT).forEach(([k,v])=>st.setProperty(k,v));
  st.setProperty('--ac',color);st.setProperty('--on',lum(color)>.4?'#10162f':'#ffffff');
 }
@@ -138,6 +155,7 @@ function draw(){
  else applyTheme(null);
  $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
  const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
+ $('hl').innerHTML=star3d(46)+'<span>Plan Fidelity <small>MX</small></span>';
  document.body.classList.toggle('landing',!recovering&&(tab==='cliente'?!seen:!user));
  if(recovering){$('app').innerHTML=m+recoverCard();msg=null;return}
  $('app').innerHTML=m+(tab==='cliente'?viewCliente():tab==='negocio'?panelNegocio():panelAdmin());
@@ -145,18 +163,21 @@ function draw(){
 }
 function card(c,b,showCode){
  let st='';for(let i=1;i<=b.goal;i++)st+=`<div class="st ${i<=c.pts?'f':''}">${i<=c.pts?'✓':i}</div>`;
- const left=Math.max(0,b.goal-c.pts);
+ const left=Math.max(0,b.goal-c.pts),ready=c.pts>=b.goal;
  return `<div class="c"><h2>${esc(c.name)}</h2><div class="m">${esc(b.name||b.business)}</div><div class="stamps">${st}</div>
- <div>${c.pts>=b.goal?`<b>¡Premio listo!</b> ${esc(b.reward)}`:`Te faltan <b>${left}</b> punto${left===1?'':'s'} para: ${esc(b.reward)}`}</div>
+ ${ready?`<div class="gift"><img src="regalo.jpg" alt=""><div><b>¡Premio listo!</b><div class="m">${esc(b.reward)}</div></div></div>`:`<div>Te faltan <b>${left}</b> punto${left===1?'':'s'} para: ${esc(b.reward)}</div>`}
  <div class="m" style="margin-top:8px">Visitas: ${c.visits} · Puntos: ${c.pts}</div>
- ${showCode?`<label>Tu código para invitar amigos</label><div class="code">${esc(c.code)}</div><div class="m">Cuando tu amigo se registre con tu código y haga su primera visita, ganas +${b.ref_pts} puntos.</div>`:`<div class="m">Código del cliente: <b>${esc(c.code)}</b></div>`}</div>`;
+ ${showCode?'':`<div class="m">Código del cliente: <b>${esc(c.code)}</b></div>`}</div>`;
 }
+function inviteCard(c,b){return `<div class="c"><h2>Invita a tus amigos</h2><div class="m">Cuando tu amigo se registre con tu código y haga su primera visita, ganas +${b.ref_pts} puntos.</div><div class="code">${esc(c.code)}</div>
+ <div class="m" style="margin-top:12px">¿Quieres consultar otra tarjeta?</div><button class="s" style="width:100%" onclick="go('cliente')">Consultar otra</button></div>`}
 
 /* CLIENTE (público) */
 function viewCliente(){
+ if(seen){const b={name:seen.business,business:seen.business,goal:seen.goal,reward:seen.reward,ref_pts:seen.ref_pts};
+  return hero2(`<div class="pill">${esc(seen.business)}</div><h2 style="margin-top:8px">Hola, ${esc(String(seen.name).split(' ')[0])}</h2>`,'Tu tarjeta de lealtad')+`<div class="grid">${card(seen,b,true)}${inviteCard(seen,b)}</div>`}
  let o=`<div class="c"><h2>Consulta tus puntos</h2><p class="m" style="margin:0 0 6px">Ingresa tus datos para conocer tus recompensas.</p><div class="two"><div><label for="cp">Tu teléfono</label><input id="cp" inputmode="tel" placeholder="442 123 4567"></div>
  <div><label for="cc">Tu código</label><input id="cc" autocapitalize="characters" placeholder="K7M2QX"></div></div><button class="p" onclick="buscarCliente()">Ver mis puntos</button></div>`;
- if(seen)o+=card(seen,{name:seen.business,business:seen.business,goal:seen.goal,reward:seen.reward,ref_pts:seen.ref_pts},true);
  return o;
 }
 async function buscarCliente(){
@@ -244,13 +265,12 @@ async function guardar(id,adm){
  await load();
 }
 function viewOwner(){
- let o=`<div class="c row" style="align-items:center"><div><h2 style="margin:0">${esc(biz.name)}</h2><div class="m">${count} cliente${count===1?'':'s'}${biz.active?'':' · Suspendido'}</div></div><button class="s" style="flex:0" onclick="salir()">Salir</button></div>
- ${aviso()}<div class="c"><h2>Registrar cliente nuevo</h2><label for="rn">Nombre</label><input id="rn"><label for="rp">Teléfono</label><input id="rp" inputmode="tel">
+ let o=hero2(`<h2>${esc(biz.name)}</h2>`,`${count} cliente${count===1?'':'s'}${biz.active?'':' · Suspendido'}`,true)+aviso()+`<div class="grid"><div class="c"><h2>Registrar cliente nuevo</h2><label for="rn">Nombre</label><input id="rn"><label for="rp">Teléfono</label><input id="rp" inputmode="tel">
  <label for="rr">Código de quien lo invitó (opcional)</label><input id="rr" autocapitalize="characters"><button class="p" onclick="registrar()">Registrar</button></div>
- <div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp"><button class="p" onclick="buscar()">Buscar</button></div>`;
- if(found)o+=card(found,biz,false)+`<div class="row"><button class="p" onclick="visita()">Sumar 1 visita</button><button class="s" ${found.pts>=biz.goal?'':'disabled'} onclick="canjear()">Canjear premio</button></div>`;
- o+=rulesForm(biz,biz.owner_edit,false);
- o+=`<div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div>`;
+ <div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp"><button class="p" onclick="buscar()">Buscar</button>`;
+ if(found)o+=`<div class="sub">`+card(found,biz,false).replace('<div class="c">','<div>')+`<div class="row"><button class="p" onclick="visita()">Sumar 1 visita</button><button class="s" ${found.pts>=biz.goal?'':'disabled'} onclick="canjear()">Canjear premio</button></div></div>`;
+ o+=`</div></div><div class="grid">`+rulesForm(biz,biz.owner_edit,false);
+ o+=`<div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div></div>`;
  return o+passCard();
 }
 async function registrar(){
@@ -270,13 +290,17 @@ async function canjear(){
 
 /* ADMIN (tú) */
 function viewAdmin(){
- let o=`<div class="c row" style="align-items:center"><div><h2 style="margin:0">Administrador</h2><div class="m">Cobrado este mes: ${money(income)} · Vencidos: ${list.filter(b=>days(b)<-3).length}</div></div><button class="s" style="flex:0" onclick="salir()">Salir</button></div>
+ const venc=list.filter(b=>days(b)<-3).length;
+ let o=hero2('<h2>Administrador</h2>','Panel general de tus negocios',true)+`<div class="grid">
+ <div class="c stat"><div class="coin">$</div><div><div class="m">Cobrado este mes</div><b>${money(income)}</b></div></div>
+ <div class="c stat"><div class="ic">${star3d(40)}</div><div><div class="m">Negocios activos</div><b>${list.filter(b=>b.active).length}</b></div></div>
+ <div class="c stat"><div class="ic" style="background:rgba(255,122,122,.15);font-size:26px;font-weight:800;color:var(--bad)">!</div><div><div class="m">Vencidos</div><b>${venc}</b></div></div></div>
  <div class="c"><h2>Nuevo negocio</h2><label for="nn">Nombre</label><input id="nn"><label for="ne">Correo del dueño</label><input id="ne" type="email"><button class="p" onclick="crearNeg()">Crear negocio</button></div>`;
  o+=list.map(b=>`<div class="c"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(b.name)}</h2><span class="pill" style="flex:0">${b.active?'Activo':'Suspendido'}</span></div>
  <div class="m">${esc(b.owner_email||'sin dueño')}</div>
  <div class="m"><b>${estado(b)}</b> · Mensualidad: ${money(b.monthly_price)}</div>
  <div class="row"><button class="s" onclick="alt('${b.id}','active',${!b.active})">${b.active?'Suspender':'Activar'}</button><button class="s" onclick="alt('${b.id}','owner_edit',${!b.owner_edit})">${b.owner_edit?'Quitar edición al dueño':'Permitir edición al dueño'}</button></div>
- <div class="c" style="margin-top:10px"><b>Registrar pago</b>
+ <div class="sub"><b>Registrar pago</b>
  <div class="row"><select id="pm_${b.id}"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>
  <select id="pt_${b.id}"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
  <label>Monto cobrado</label><input id="pa_${b.id}" type="number" min="0" step="0.01" value="${b.monthly_price}">
