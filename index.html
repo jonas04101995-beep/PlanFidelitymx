@@ -222,7 +222,7 @@ function look(o){
  st.setProperty('--bd',`color-mix(in srgb,${ac} 55%,transparent)`);
  if(logo){bd.classList.add('lb');if(/#d$/.test(logo))bd.classList.add('ld');st.setProperty('--lg','url("'+String(logo).replace(/["\\()\s]/g,'')+'")');st.setProperty('--pat',patUrl(o.style))}
 }
-const heroImg=o=>!o||!o.style||o.style==='pf'?'regalo.jpg':'hero-'+o.style+'.jpg';
+const heroImg=o=>{if(pvs)o={style:pvs};return !o||!o.style||o.style==='pf'?'regalo.jpg':'hero-'+o.style+'.jpg'};
 const lgmark=(o,px)=>{const u=o&&(o.logo||o.logo_url);return `<span class="lgw" style="width:${px}px;height:${px}px;border-radius:${Math.round(px/4)}px">${u?`<img class="lg" src="${esc(String(u).split('#')[0])}" alt="">`:`<b class="lgi" style="font-size:${Math.round(px*.42)}px">${esc(String((o&&(o.name||o.business))||'?').trim().charAt(0).toUpperCase())}</b>`}</span>`};
 const wa=n=>{const d=String(n||'').replace(/\D/g,'');return d?'https://wa.me/'+(d.length===10?'52'+d:d):'#'};
 const GR=()=>(settings&&settings.grace_days)||(pub&&pub.grace)||3;
@@ -257,24 +257,33 @@ function star3d(w){const u='s'+(++_sid),cx=50,R=44,r=19,P=[];for(let i=0;i<10;i+
  return `<svg width="${w}" height="${Math.round(w*1.06)}" viewBox="0 0 100 106" aria-hidden="true" style="filter:drop-shadow(0 5px 6px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(245,185,58,.35));flex:none"><defs><linearGradient id="l${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#E69A0C"/></linearGradient><linearGradient id="d${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5B93A"/><stop offset=".6" stop-color="#C98A10"/><stop offset="1" stop-color="#8A5A00"/></linearGradient></defs><polygon points="${P.map(p=>p[0].toFixed(1)+','+(p[1]+5).toFixed(1)).join(' ')}" fill="#8A5A00" stroke="#8A5A00" stroke-width="5" stroke-linejoin="round"/><polygon points="${f(P)}" fill="#C98A10" stroke="#FFD866" stroke-width="3" stroke-linejoin="round"/>${t}<polygon points="${f(P)}" fill="none" stroke="#FFE9A0" stroke-width="1.2" stroke-linejoin="round" opacity=".9"/><ellipse cx="38" cy="30" rx="9" ry="4" fill="#fff" opacity=".55" transform="rotate(-35 38 30)"/></svg>`}
 const hero2=(t,sub,btn,o)=>`<div class="hero2"><img src="${heroImg(o)}" alt=""><div>${t}<div class="m">${sub}</div>${btn?'<button class="s" onclick="salir()">Salir</button>':''}</div></div>`;
 
+let pvs=null;
+const effB=()=>pvs?{style:pvs,color:STYLES[pvs].ac,color2:STYLES[pvs].ac2,logo:null,cover:null,name:'Tu negocio'}:(brand&&!brand.suspended?brand:null);
+function setPv(k){pvs=(k==='pf'||k===pvs)?null:k;draw()}
+function pvBar(){
+ let e=$('pvs');if(!e){e=document.createElement('div');e.id='pvs';$('tabs').after(e)}
+ if(!(user&&role==='admin')){e.style.display='none';return}
+ e.style.display='';e.innerHTML=`<details class="sec" ${pvs?'open':''} style="margin:10px 0"><summary>🎨 Ver toda la app con un estilo <span class="nw">VISTA</span></summary><div class="bd"><div class="m" style="font-size:12px">Cambia la página principal, cliente, negocio y admin para que veas cómo se ve cada estilo. Solo lo ves tú y no se guarda.</div><div class="stchips">${ORDER.map(k=>`<span class="stchip ${(pvs||'pf')===k?'on':''}" onclick="setPv('${k}')"><i style="background:linear-gradient(135deg,${STYLES[k].bg} 50%,${STYLES[k].ac} 50%)"></i><em>${STYLES[k].n}</em></span>`).join('')}</div></div></details>`;
+}
 function draw(){
- if(tab==='negocio'&&role==='owner'&&biz)look({style:biz.style,color:biz.color,color2:biz.color2,logo:biz.logo_url});
+ if(pvs)look(effB());
+ else if(tab==='negocio'&&role==='owner'&&biz)look({style:biz.style,color:biz.color,color2:biz.color2,logo:biz.logo_url});
  else if(tab==='cliente'&&seen&&!seen.suspended)look(seen);
- else look(brand&&!brand.suspended?{style:brand.style,color:brand.color,color2:brand.color2,logo:brand.logo}:null);
+ else{const eb=effB();look(eb?{style:eb.style,color:eb.color,color2:eb.color2,logo:eb.logo}:null)}
  $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
  const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
  $('hl').innerHTML=star3d(46)+'<span>Plan Fidelity <small>MX</small></span>';
  document.body.classList.toggle('landing',!recovering&&(tab==='cliente'?!seen:!user));
- const isB=!!(brand&&!brand.suspended&&document.body.classList.contains('landing'));
+ const isB=!!(effB()&&document.body.classList.contains('landing'));
  document.body.classList.toggle('brand',isB);
  ['--bg','--card','--ac','--on','--gold','--bd'].forEach(k=>{const x=document.documentElement.style.getPropertyValue(k);if(isB&&x)document.body.style.setProperty(k,x);else document.body.style.removeProperty(k)});
- brandHero(isB);
+ brandHero(isB);pvBar();
  if(recovering){$('app').innerHTML=m+recoverCard();msg=null;return}
  $('app').innerHTML=m+(tab==='cliente'?viewCliente():tab==='negocio'?panelNegocio():panelAdmin());
  msg=null;wire();if(tab==='negocio'&&role==='owner')pintaClientes();
 }
 const BIMG={pf:'pf',cafe:'cafeteria',viajes:'viajes',rest:'restaurante',fisio:'fisio',dent:'dentista',barber:'barberia',unas:'unas',taller:'taller'};
-function brandHero(on){
+function brandHero(on){const brand=effB()||{};
  const h=document.querySelector('.hero');let w=h.querySelector('.bimg');
  if(!on){if(w)w.style.display='none';return}
  const k=BIMG[brand.style]||'pf',cv=brand.cover?String(brand.cover):'',lg=!cv&&brand.logo?String(brand.logo).split('#')[0]:'';
