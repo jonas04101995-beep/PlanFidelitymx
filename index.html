@@ -475,6 +475,8 @@ function viewOwner(){
  let o=head+clientes+aviso()+`<div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp" placeholder="K7M2QX"><button class="p" onclick="buscar()">Buscar</button>`;
  if(found)o+=`<div class="sub">`+card(found,biz,false).replace('<div class="c">','<div>')+`<div class="row"><button class="p" onclick="visita()">Sumar 1 visita</button><button class="s" ${found.pts>=biz.goal?'':'disabled'} onclick="canjear()">Canjear premio</button></div></div>`;
  o+=`</div>`+rulesForm(biz,biz.owner_edit)+`<div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div>`;
+ o+=`<div class="c"><h2>Mi logo</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${lgmark({logo:biz.logo_url,name:biz.name},64)}<input type="file" id="lgf_${biz.id}" accept="image/png,image/jpeg" style="display:none" onchange="subirLogo('${biz.id}',this)"><button class="s" style="margin:0" onclick="$('lgf_${biz.id}').click()">${biz.logo_url?'Cambiar logo':'Subir logo'}</button>${biz.logo_url?`<button class="s" style="margin:0" onclick="quitarLogo('${biz.id}')">Quitar logo</button>`:''}</div><div class="m" style="font-size:12px;margin-top:8px">Sube tu logo (PNG o JPG) y tu pantalla se ajusta sola: colores, fondo y diseño con tu logo.</div>
+ <label>Enlace para tus clientes</label><input readonly onclick="this.select()" value="${esc(location.origin+location.pathname+'?n='+biz.id)}"><button class="s" style="width:100%;margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+location.pathname+'?n=${biz.id}');say('Enlace copiado.',true);draw()">Copiar enlace</button><div class="m" style="font-size:12px;margin-top:6px">Compártelo o ponlo en tu QR: tus clientes verán tu pantalla con tu logo y tus colores.</div></div>`;
  return o+passCard()+payHtml();
 }
 async function buscar(){
@@ -600,8 +602,8 @@ async function subirLogo(id,inp){
   const path=`${id}/logo-${Date.now()}.${png?'png':'jpg'}`;
   const up=await sb.storage.from('logos').upload(path,blob,{contentType:blob.type,upsert:true});if(up.error)throw up.error;
   const url=sb.storage.from('logos').getPublicUrl(path).data.publicUrl+(an.dark?'#d':'');
-  const b=list.find(x=>x.id===id),s=STYLES[b.style]||STYLES.pf;
-  const{error}=await sb.from('businesses').update({logo_url:url,color:an.p||s.ac,color2:an.s||s.ac2,cover_url:null,cover_pending:null}).eq('id',id);if(error)throw error;
+  const b=role==='owner'?biz:list.find(x=>x.id===id),s=STYLES[b.style]||STYLES.pf;
+  const{error}=role==='owner'?await sb.rpc('set_my_logo',{p_url:url,p_color:an.p||s.ac,p_color2:an.s||s.ac2}):await sb.from('businesses').update({logo_url:url,color:an.p||s.ac,color2:an.s||s.ac2,cover_url:null,cover_pending:null}).eq('id',id);if(error)throw error;
   say('Logo cargado. Se aplicaron solos los colores, el fondo y el patrón del logo.',true);await load();
  }catch(e){say('No se pudo subir el logo: '+(e.message||'error'));draw()}
 }
@@ -616,7 +618,7 @@ async function coverGen(id){
 async function coverOk(id){openBiz=id;const b=list.find(x=>x.id===id);const{error}=await sb.from('businesses').update({cover_url:b.cover_pending,cover_pending:null}).eq('id',id);say(error?error.message:'Pantalla aprobada: ya se usa en el enlace del negocio.',!error);await load()}
 async function coverNo(id){openBiz=id;await sb.from('businesses').update({cover_pending:null}).eq('id',id);await load()}
 async function coverQuit(id){openBiz=id;await sb.from('businesses').update({cover_url:null}).eq('id',id);say('Pantalla IA quitada.',true);await load()}
-async function quitarLogo(id){openBiz=id;await sb.from('businesses').update({logo_url:null,cover_url:null,cover_pending:null}).eq('id',id);say('Logo quitado.',true);await load()}
+async function quitarLogo(id){openBiz=id;if(role==='owner')await sb.rpc('set_my_logo',{p_url:null,p_color:null,p_color2:null});else await sb.from('businesses').update({logo_url:null,cover_url:null,cover_pending:null}).eq('id',id);say('Logo quitado.',true);await load()}
 function nuevoCard(){
  const s=settings||{monthly_suggested:500,trial_days:14};
  if(created)return `<div class="c cd"><details class="sec" open style="margin:0;border:0;background:none"><summary>➕ Nuevo negocio (crearlo yo)</summary><div class="bd" style="text-align:center"><div style="font-size:34px">✅</div><h2 style="margin:4px 0">Negocio creado</h2><div class="m" style="font-weight:800;color:var(--tx)">${esc(created.name)}</div>
