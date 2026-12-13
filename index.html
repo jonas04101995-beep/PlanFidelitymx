@@ -548,13 +548,16 @@ function bizCard(b){
  <input type="hidden" id="f_style_${id}" value="${esc(b.style||'pf')}"><div class="stchips" id="sty_${id}">${ORDER.map(k=>`<span class="stchip ${k===(b.style||'pf')?'on':''}" data-k="${k}" onclick="pickStyle('${id}','${k}')"><i style="background:linear-gradient(135deg,${STYLES[k].bg} 50%,${STYLES[k].ac} 50%)"></i><em>${STYLES[k].n}</em></span>`).join('')}</div>
  <div class="row"><div><label>Color primario</label><input id="f_color_${id}" type="color" value="${okHex(b.color)&&b.color.toLowerCase()!=='#2f4bff'?b.color:st.ac}" style="height:46px;padding:4px"><div class="m" style="font-size:11px">Botones y pestañas</div></div><div><label>Color secundario</label><input id="f_color2_${id}" type="color" value="${okHex(b.color2)?b.color2:st.ac2}" style="height:46px;padding:4px"><div class="m" style="font-size:11px">Detalles, sellos y títulos</div></div></div>
  <button class="s" style="width:100%" onclick="pickStyle('${id}',$('f_style_${id}').value)">Volver a los colores del estilo</button>
+ <a class="s" style="display:block;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--bd);color:var(--tx);text-decoration:none;font-weight:800;margin-top:10px" href="${esc(location.origin+location.pathname+'?n='+id)}" target="_blank" rel="noopener">Ver su pantalla con este estilo</a>
  <label>Logo del negocio <span class="nw">NUEVO</span></label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${lgmark({logo:b.logo_url,name:b.name},64)}<input type="file" id="lgf_${id}" accept="image/png,image/jpeg" style="display:none" onchange="subirLogo('${id}',this)"><button class="s" style="margin:0" onclick="$('lgf_${id}').click()">Subir logo</button>${b.logo_url?`<button class="s" style="margin:0" onclick="quitarLogo('${id}')">Quitar logo</button>`:''}</div>
  <div class="m" style="font-size:12px;margin-top:6px">Aparece en la tarjeta del cliente, en el panel del negocio y en el admin. PNG o JPG, máx. 1 MB. Sin logo se muestra la inicial del negocio. Al subirlo, la app arma sola el estilo: colores del logo, fondo y patrón según el tipo de negocio.</div></div></details>
  <div class="row"><button class="p" onclick="guardar('${id}')">Guardar cambios</button><button class="d" onclick="borrar('${id}')">Eliminar negocio</button></div></div></details></div>`;
 }
-function pickStyle(id,k){
+async function pickStyle(id,k){
  const s=STYLES[k]||STYLES.pf;$('f_style_'+id).value=k;$('f_color_'+id).value=s.ac;$('f_color2_'+id).value=s.ac2;
  document.querySelectorAll('#sty_'+id+' .stchip').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
+ const{error}=await sb.from('businesses').update({style:k,color:s.ac,color2:s.ac2}).eq('id',id);
+ openBiz=id;say(error?'No se pudo aplicar el estilo: '+error.message:'Estilo '+s.n+' aplicado. Ya lo ven el dueño y sus clientes.',!error);await load();
 }
 async function guardar(id){
  const g=k=>v('f_'+k+'_'+id);
