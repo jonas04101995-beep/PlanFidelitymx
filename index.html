@@ -258,7 +258,7 @@ function star3d(w){const u='s'+(++_sid),cx=50,R=44,r=19,P=[];for(let i=0;i<10;i+
 const hero2=(t,sub,btn,o)=>`<div class="hero2"><img src="${heroImg(o)}" alt=""><div>${t}<div class="m">${sub}</div>${btn?'<button class="s" onclick="salir()">Salir</button>':''}</div></div>`;
 
 let pvs=null;
-const effB=()=>pvs?{style:pvs,color:STYLES[pvs].ac,color2:STYLES[pvs].ac2,logo:null,cover:null,name:'Tu negocio'}:(brand&&!brand.suspended?brand:(role==='owner'&&biz&&biz.active?{style:biz.style,color:biz.color,color2:biz.color2,logo:biz.logo_url,cover:biz.cover_url,name:biz.name}:null));
+const effB=()=>pvs?{style:pvs,color:STYLES[pvs].ac,color2:STYLES[pvs].ac2,logo:null,cover:null,name:'Tu negocio'}:(brand&&!brand.suspended?brand:null);
 function setPv(k){pvs=(k==='pf'||k===pvs)?null:k;draw()}
 function pvBar(){
  let e=$('pvs');if(!e){e=document.createElement('div');e.id='pvs';$('tabs').after(e)}
@@ -487,10 +487,7 @@ function viewOwner(){
  let o=head+clientes+aviso()+`<div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp" placeholder="K7M2QX"><button class="p" onclick="buscar()">Buscar</button>`;
  if(found)o+=`<div class="sub">`+card(found,biz,false).replace('<div class="c">','<div>')+`<div class="row"><button class="p" onclick="visita()">Sumar 1 visita</button><button class="s" ${found.pts>=biz.goal?'':'disabled'} onclick="canjear()">Canjear premio</button></div></div>`;
  o+=`</div>`+rulesForm(biz,biz.owner_edit)+`<div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div>`;
-const st0=STYLES[biz.style]||STYLES.pf;
- o+=`<div class="c"><h2>Estilo de mi página</h2><div class="m" style="font-size:13px">Elige el estilo de tu negocio y cambia en automático toda tu página: principal, clientes y panel.</div><div class="stchips">${ORDER.map(k=>`<span class="stchip ${(biz.style||'pf')===k?'on':''}" onclick="ownerStyle('${k}')"><i style="background:linear-gradient(135deg,${STYLES[k].bg} 50%,${STYLES[k].ac} 50%)"></i><em>${STYLES[k].n}</em></span>`).join('')}</div>
- <div class="row"><div><label>Color primario</label><input id="oc1" type="color" value="${okHex(biz.color)?biz.color:st0.ac}" style="height:46px;padding:4px"><div class="m" style="font-size:11px">Botones y pestañas</div></div><div><label>Color secundario</label><input id="oc2" type="color" value="${okHex(biz.color2)?biz.color2:st0.ac2}" style="height:46px;padding:4px"><div class="m" style="font-size:11px">Detalles, sellos y títulos</div></div></div><button class="s" style="width:100%;margin-top:8px" onclick="ownerColors()">Guardar colores</button><button class="s" style="width:100%;margin-top:8px" onclick="ownerStyle('${biz.style||'pf'}')">Volver a los colores del estilo</button></div>
- <div class="c"><h2>Mi logo</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${lgmark({logo:biz.logo_url,name:biz.name},64)}<input type="file" id="lgf_${biz.id}" accept="image/png,image/jpeg" style="display:none" onchange="subirLogo('${biz.id}',this)"><button class="s" style="margin:0" onclick="$('lgf_${biz.id}').click()">${biz.logo_url?'Cambiar logo':'Subir logo'}</button>${biz.logo_url?`<button class="s" style="margin:0" onclick="quitarLogo('${biz.id}')">Quitar logo</button>`:''}</div><div class="m" style="font-size:12px;margin-top:8px">Sube tu logo (PNG o JPG) y tu pantalla se ajusta sola: colores, fondo y diseño con tu logo.</div>
+ o+=`<div class="c"><h2>Mi logo</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${lgmark({logo:biz.logo_url,name:biz.name},64)}<input type="file" id="lgf_${biz.id}" accept="image/png,image/jpeg" style="display:none" onchange="subirLogo('${biz.id}',this)"><button class="s" style="margin:0" onclick="$('lgf_${biz.id}').click()">${biz.logo_url?'Cambiar logo':'Subir logo'}</button>${biz.logo_url?`<button class="s" style="margin:0" onclick="quitarLogo('${biz.id}')">Quitar logo</button>`:''}</div><div class="m" style="font-size:12px;margin-top:8px">Sube tu logo (PNG o JPG) y tu pantalla se ajusta sola: colores, fondo y diseño con tu logo.</div>
  <label>Enlace para tus clientes</label><input readonly onclick="this.select()" value="${esc(location.origin+location.pathname+'?n='+biz.id)}"><button class="s" style="width:100%;margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+location.pathname+'?n=${biz.id}');say('Enlace copiado.',true);draw()">Copiar enlace</button><div class="m" style="font-size:12px;margin-top:6px">Compártelo o ponlo en tu QR: tus clientes verán tu pantalla con tu logo y tus colores.</div></div>`;
  return o+passCard()+payHtml();
 }
@@ -569,7 +566,7 @@ async function pickStyle(id,k){
  const s=STYLES[k]||STYLES.pf;$('f_style_'+id).value=k;$('f_color_'+id).value=s.ac;$('f_color2_'+id).value=s.ac2;
  document.querySelectorAll('#sty_'+id+' .stchip').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
  const{error}=await sb.from('businesses').update({style:k,color:s.ac,color2:s.ac2}).eq('id',id);
- openBiz=id;say(error?'No se pudo aplicar el estilo: '+error.message:'Estilo '+s.n+' aplicado. Ya lo ven el dueño y sus clientes.',!error);await load();
+ openBiz=id;if(!error)pvs=(k==='pf')?null:k;say(error?'No se pudo aplicar el estilo: '+error.message:'Estilo '+s.n+' aplicado a toda la app y guardado para este negocio.',!error);await load();
 }
 async function guardar(id){
  const g=k=>v('f_'+k+'_'+id);
@@ -635,15 +632,6 @@ async function coverGen(id){
 async function coverOk(id){openBiz=id;const b=list.find(x=>x.id===id);const{error}=await sb.from('businesses').update({cover_url:b.cover_pending,cover_pending:null}).eq('id',id);say(error?error.message:'Pantalla aprobada: ya se usa en el enlace del negocio.',!error);await load()}
 async function coverNo(id){openBiz=id;await sb.from('businesses').update({cover_pending:null}).eq('id',id);await load()}
 async function coverQuit(id){openBiz=id;await sb.from('businesses').update({cover_url:null}).eq('id',id);say('Pantalla IA quitada.',true);await load()}
-async function ownerStyle(k){
- const s=STYLES[k]||STYLES.pf;
- const{error}=await sb.rpc('set_my_style',{p_style:k,p_color:s.ac,p_color2:s.ac2});
- say(error?'No se pudo aplicar el estilo: '+error.message:'Estilo '+s.n+' aplicado en toda tu página.',!error);await load();
-}
-async function ownerColors(){
- const{error}=await sb.rpc('set_my_style',{p_style:biz.style||'pf',p_color:$('oc1').value,p_color2:$('oc2').value});
- say(error?'No se pudo guardar: '+error.message:'Colores guardados.',!error);await load();
-}
 async function quitarLogo(id){openBiz=id;if(role==='owner')await sb.rpc('set_my_logo',{p_url:null,p_color:null,p_color2:null});else await sb.from('businesses').update({logo_url:null,cover_url:null,cover_pending:null}).eq('id',id);say('Logo quitado.',true);await load()}
 function nuevoCard(){
  const s=settings||{monthly_suggested:500,trial_days:14};
