@@ -143,8 +143,8 @@ body.brand .tabs button.on{background:var(--ac);color:var(--on)}
 body.brand button.p{background:var(--ac)!important;color:var(--on)!important;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 45%,transparent)!important}
 body.brand .tabs{border-color:var(--bd)}body.brand input{border-color:var(--bd)}
 body.landing.brand main{border-color:var(--ac)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 96%,#000),var(--bg))!important;box-shadow:0 0 28px color-mix(in srgb,var(--ac) 30%,transparent)!important}
-@media (min-width:900px){body.brand .bimg{position:absolute;inset:0}body.brand .bimg>img{height:100%;object-fit:cover}body.landing.brand main{left:auto!important;right:2.5%;top:15.5%!important;width:45.7%!important;height:80%!important;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#000),var(--bg))!important;display:flex;flex-direction:column;justify-content:center}}
-@media (max-width:899px){body.landing.brand main{margin:12px 4.1% 0!important}body.brand .hero{padding-bottom:12px}}
+@media (min-width:900px){body.brand .bimg{position:absolute;inset:0}body.brand .bimg>img{height:100%;object-fit:cover}body.landing.brand main{left:var(--pl)!important;right:auto!important;top:var(--pt)!important;width:var(--pw)!important;height:var(--ph)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#000),var(--bg))!important;display:flex;flex-direction:column;justify-content:center}}
+@media (max-width:899px){body.landing.brand main{margin:-7% 5% 0!important;padding:10px 12px!important;position:relative;z-index:2}body.brand .hero{padding-bottom:12px}body.brand .bimg{overflow:hidden;aspect-ratio:1/1.1}body.landing.brand main .m{display:none}body.landing.brand main h2{font-size:17px;margin:0 0 6px}body.landing.brand main .tabs{margin-bottom:8px}body.landing.brand main .tabs button{padding:8px 4px;font-size:12px}body.landing.brand main label{font-size:11px;margin:0 0 3px}body.landing.brand main input{height:38px}body.landing.brand main button.p{height:42px;font-size:15px;margin-top:8px}body.brand .bimg>img{width:190%!important;max-width:none;height:auto}body.brand .bimg>.brlogo{display:none}body.brand .bimg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(180deg,transparent,var(--bg) 92%);pointer-events:none}}
 </style>
 </head>
 <body>
@@ -262,7 +262,7 @@ const effB=()=>pvs?{style:pvs,color:STYLES[pvs].ac,color2:STYLES[pvs].ac2,logo:n
 function setPv(k){pvs=(k==='pf'||k===pvs)?null:k;draw()}
 function pvBar(){
  let e=$('pvs');if(!e){e=document.createElement('div');e.id='pvs';$('tabs').after(e)}
- if(!(user&&role==='admin')){e.style.display='none';return}
+ if(!(user&&role==='admin'&&tab==='admin')){e.style.display='none';return}
  e.style.display='';e.innerHTML=`<details class="sec" ${pvs?'open':''} style="margin:10px 0"><summary>🎨 Ver toda la app con un estilo <span class="nw">VISTA</span></summary><div class="bd"><div class="m" style="font-size:12px">Cambia la página principal, cliente, negocio y admin para que veas cómo se ve cada estilo. Solo lo ves tú y no se guarda.</div><div class="stchips">${ORDER.map(k=>`<span class="stchip ${(pvs||'pf')===k?'on':''}" onclick="setPv('${k}')"><i style="background:linear-gradient(135deg,${STYLES[k].bg} 50%,${STYLES[k].ac} 50%)"></i><em>${STYLES[k].n}</em></span>`).join('')}</div></div></details>`;
 }
 function draw(){
@@ -283,7 +283,9 @@ function draw(){
  msg=null;wire();if(tab==='negocio'&&role==='owner')pintaClientes();
 }
 const BIMG={pf:'pf',cafe:'cafeteria',viajes:'viajes',rest:'restaurante',fisio:'fisio',dent:'dentista',barber:'barberia',unas:'unas',taller:'taller'};
+const PANEL={pf:[54.1,15.3,43.2,66.9],cafe:[53.4,15.9,42.8,72.1],viajes:[57.1,16.8,39.5,75.2],rest:[56.8,14.3,38.1,76.9],fisio:[56.1,20.2,39.4,69.5],dent:[52.2,16.1,42.4,76.0],barber:[53.6,19.2,42.6,68.8],unas:[52.8,19.4,44.2,71.7],taller:[56.7,14.4,38.5,71.1]};
 function brandHero(on){const brand=effB()||{};
+ const _p=PANEL[brand.style]||PANEL.pf;['--pl','--pt','--pw','--ph'].forEach((n,i)=>document.querySelector('.hero').style.setProperty(n,_p[i]+'%'));
  const h=document.querySelector('.hero');let w=h.querySelector('.bimg');
  if(!on){if(w)w.style.display='none';return}
  const k=BIMG[brand.style]||'pf',cv=brand.cover?String(brand.cover):'',lg=!cv&&brand.logo?String(brand.logo).split('#')[0]:'';
