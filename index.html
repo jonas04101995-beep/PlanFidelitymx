@@ -104,7 +104,7 @@ body.lb:not(.landing) .hero2{background-image:var(--pat),var(--hero)}
 .sec[open]>summary::after{transform:rotate(90deg)}
 .sec .bd{padding:0 14px 14px}
 .c.cd{padding:0;overflow:hidden}
-.statd{padding:0;overflow:hidden}
+.statd{padding:0;overflow:hidden}.statd .ic{width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--ac) 25%,transparent);display:grid;place-items:center;flex:none}.statd .coin{width:56px;height:56px;flex:none}.statd .m{font-size:15px}.goldbox{border-color:var(--gold)!important;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.goldbox b{color:var(--gold)}.goldbox .btn2{margin:0;white-space:nowrap;min-height:40px;padding:0 18px;border-radius:12px;background:var(--ac);color:var(--on);font-weight:800;display:inline-flex;align-items:center}.pillok{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--ok);color:var(--ok);font-weight:700;margin-left:6px}.stchip{padding:6px 12px 6px 6px}.stchip i{width:26px;height:26px;background-size:cover;background-position:center}.mc{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}.mc .ic{width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--ac) 25%,transparent);display:grid;place-items:center;font-size:24px}.mc small{display:block;font-size:14px;color:var(--mu);font-weight:500}
 .statd>summary{list-style:none;cursor:pointer;padding:18px;display:flex;align-items:center;gap:12px}
 .statd>summary::-webkit-details-marker{display:none}
 .statd>summary::after{content:"›";margin-left:auto;font-size:30px;color:var(--mu);transition:transform .15s}
@@ -131,6 +131,20 @@ body.lb:not(.landing) .hero2{background-image:var(--pat),var(--hero)}
 .thanks{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);margin:8px 0}
 .stamps+.thanks{margin-top:0}
 body.landing .sec,body.landing .promo{color:#fff}
+
+body.brand{background:var(--bg)}
+.bimg{display:none}
+body.brand .hero>img.bg,body.brand .hero>img.mt,body.brand .hero>.mm{display:none!important}
+body.brand .bimg{display:block;position:relative;width:100%}
+body.brand .bimg>img{display:block;width:100%;height:auto}
+.brlogo{position:absolute;left:5%;top:36%;width:42%;height:50%;display:grid;place-items:center}
+.brlogo img{max-width:88%;max-height:88%;object-fit:contain;border-radius:18px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
+body.brand .tabs button.on{background:var(--ac);color:var(--on)}
+body.brand button.p{background:var(--ac)!important;color:var(--on)!important;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 45%,transparent)!important}
+body.brand .tabs{border-color:var(--bd)}body.brand input{border-color:var(--bd)}
+body.landing.brand main{border-color:var(--ac)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 96%,#000),var(--bg))!important;box-shadow:0 0 28px color-mix(in srgb,var(--ac) 30%,transparent)!important}
+@media (min-width:900px){body.brand .bimg{position:absolute;inset:0}body.landing.brand main{left:auto!important;right:2.5%;top:15.5%!important;width:45.7%!important;height:80%!important;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#000),var(--bg))!important;display:flex;flex-direction:column;justify-content:center}}
+@media (max-width:899px){body.landing.brand main{margin:12px 4.1% 0!important}body.brand .hero{padding-bottom:12px}}
 </style>
 </head>
 <body>
@@ -157,7 +171,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
 let tab='cliente',role=null,biz=null,list=[],logs=[],count=0,found=null,seen=null,msg=null,user=null,recovering=false;
 let pub=null,settings=null,pays=[],allClients=[],allLogs=[],myClients=[],myPaid=false,openBiz=null,clq='';
-let ctab='consulta',ntab='entrar',signupDone=null,recovered=null,regDone=null,created=null,nnOpen=false,payOpen=false,registering=false;
+let brand=null,brandId=null,ctab='consulta',ntab='entrar',signupDone=null,recovered=null,regDone=null,created=null,nnOpen=false,payOpen=false,registering=false;
 const say=(t,ok)=>{msg={t,ok}};
 const fmt=t=>new Date(t).toLocaleString('es',{dateStyle:'short',timeStyle:'short'});
 const fmtD=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
@@ -214,6 +228,7 @@ const GR=()=>(settings&&settings.grace_days)||(pub&&pub.grace)||3;
 async function load(){
  const{data:{session}}=await sb.auth.getSession();user=session?session.user:null;role=null;biz=null;
  if(!pub){const d=await sb.rpc('public_settings');pub=d.data||{}}
+ if(brandId===null){const n=new URLSearchParams(location.search).get('n')||'';brandId=/^[0-9a-f-]{36}$/i.test(n)?n:'';if(brandId){const r=await sb.rpc('public_biz',{p_id:brandId});brand=r.data||null}}
  if(user){
   const{data:a}=await sb.from('admins').select('user_id').maybeSingle();
   if(a){role='admin';
@@ -242,14 +257,27 @@ const hero2=(t,sub,btn,o)=>`<div class="hero2"><img src="${heroImg(o)}" alt=""><
 function draw(){
  if(tab==='negocio'&&role==='owner'&&biz)look({style:biz.style,color:biz.color,color2:biz.color2,logo:biz.logo_url});
  else if(tab==='cliente'&&seen&&!seen.suspended)look(seen);
- else look(null);
+ else look(brand&&!brand.suspended?{style:brand.style,color:brand.color,color2:brand.color2,logo:brand.logo}:null);
  $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
  const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
  $('hl').innerHTML=star3d(46)+'<span>Plan Fidelity <small>MX</small></span>';
  document.body.classList.toggle('landing',!recovering&&(tab==='cliente'?!seen:!user));
+ const isB=!!(brand&&!brand.suspended&&document.body.classList.contains('landing'));
+ document.body.classList.toggle('brand',isB);
+ ['--bg','--card','--ac','--on','--gold','--bd'].forEach(k=>{const x=document.documentElement.style.getPropertyValue(k);if(isB&&x)document.body.style.setProperty(k,x);else document.body.style.removeProperty(k)});
+ brandHero(isB);
  if(recovering){$('app').innerHTML=m+recoverCard();msg=null;return}
  $('app').innerHTML=m+(tab==='cliente'?viewCliente():tab==='negocio'?panelNegocio():panelAdmin());
  msg=null;wire();if(tab==='negocio'&&role==='owner')pintaClientes();
+}
+const BIMG={pf:'pf',cafe:'cafeteria',viajes:'viajes',rest:'restaurante',fisio:'fisio',dent:'dentista',barber:'barberia',unas:'unas'};
+function brandHero(on){
+ const h=document.querySelector('.hero');let w=h.querySelector('.bimg');
+ if(!on){if(w)w.style.display='none';return}
+ const k=BIMG[brand.style]||'pf',lg=brand.logo?String(brand.logo).split('#')[0]:'';
+ if(!w){w=document.createElement('div');w.className='bimg';h.insertBefore(w,h.firstChild)}
+ const src='img/'+k+(lg?'_bg':'')+'.jpg';
+ w.style.display='';w.innerHTML=`<img src="${src}" alt="">`+(lg?`<div class="brlogo"><img src="${esc(lg)}" alt="${esc(brand.name||'')}"></div>`:'');
 }
 function wire(){document.querySelectorAll('details.grp').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){document.querySelectorAll('details.grp').forEach(o=>{if(o!==d&&o.dataset.g===d.dataset.g)o.open=false});if(d.dataset.biz)openBiz=d.dataset.biz}}))}
 
@@ -411,7 +439,7 @@ async function guardarReglas(id){
 function aviso(){
  const d=days(biz);if(d>5)return '';
  const t=myPaid?(d<0?'Tu suscripción venció. Paga pronto para evitar el bloqueo.':'Tu suscripción vence '+(d===0?'hoy':'en '+d+' día'+(d===1?'':'s'))+'.'):(d<0?'Tu prueba gratis terminó. Activa tu mensualidad para seguir.':'Tu prueba gratis termina '+(d===0?'hoy':'en '+d+' día'+(d===1?'':'s'))+'.');
- return `<div class="msg err tapnote" role="button" tabindex="0" onclick="payModal(true)">${t} <u>Toca para pagar</u></div>`;
+ return `<div class="c goldbox" role="button" tabindex="0" onclick="payModal(true)"><div><b>${t}</b><div class="m">Paga pronto para evitar el bloqueo.</div></div><span class="btn2">Pagar ahora</span></div>`;
 }
 function payModal(o){payOpen=o;draw()}
 function payHtml(){
@@ -435,17 +463,16 @@ function pintaClientes(){
 }
 function viewOwner(){
  const d=days(biz),over=d<-GR(),susp=!biz.active||over;
- const head=hero2(`<div class="hd">${lgmark(biz,50)}<h2 style="margin:0">${esc(biz.name)}</h2></div>`,`${count} cliente${count===1?'':'s'}${susp?' · Suspendido':''}`,true,biz);
+ const head=hero2(`<div class="hd">${lgmark(biz,50)}<h2 style="margin:0">${esc(biz.name)}</h2></div>`,`${count} cliente${count===1?'':'s'} · ${susp?'<span class="pillok" style="color:var(--bad);border-color:var(--bad)">Suspendido</span>':'<span class="pillok" style="margin-left:0">Activo</span>'}`,true,biz);
  if(susp){
   const cw=wa(pub&&pub.contact);
   return head+`<div class="msg err"><b>${biz.active?'Tu negocio está suspendido por falta de pago.':'Tu negocio está suspendido.'}</b><br>${biz.active?'Paga tu mensualidad y se reactiva al confirmarse el pago.':'Contacta al administrador para reactivarlo.'}
   <div class="row" style="margin-top:6px">${biz.active?'<button class="p" onclick="payModal(true)">Pagar mensualidad</button>':''}<a class="s" style="display:inline-block;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--ac);color:var(--tx);text-decoration:none;font-weight:800;margin-top:10px;flex:1" href="${esc(cw)}" target="_blank" rel="noopener">Contactar por WhatsApp</a></div></div>`+passCard()+payHtml();
  }
- let o=head+aviso()+`<div class="grid"><div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp"><button class="p" onclick="buscar()">Buscar</button>`;
+ const clientes=`<div class="c cd" style="padding:0;overflow:hidden"><details class="sec" style="margin:0;border:0;background:none"><summary style="padding:16px 18px"><span class="mc"><span class="ic">👥</span><span><small>Mis clientes</small>${count}</span></span></summary><div class="bd" style="padding:0 18px 16px"><input placeholder="Buscar por nombre, teléfono o código" value="${esc(clq)}" oninput="clq=this.value;pintaClientes()"><div id="clist"></div></div></details></div>`;
+ let o=head+clientes+aviso()+`<div class="c"><h2>Registrar visita</h2><label for="bp">Teléfono o código del cliente</label><input id="bp" placeholder="K7M2QX"><button class="p" onclick="buscar()">Buscar</button>`;
  if(found)o+=`<div class="sub">`+card(found,biz,false).replace('<div class="c">','<div>')+`<div class="row"><button class="p" onclick="visita()">Sumar 1 visita</button><button class="s" ${found.pts>=biz.goal?'':'disabled'} onclick="canjear()">Canjear premio</button></div></div>`;
- o+=`</div><div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div></div>`;
- o+=`<div class="c cd"><details class="sec" style="margin:0;border:0;background:none"><summary>👥 Mis clientes <span class="pill" style="margin-left:6px">${count}</span></summary><div class="bd"><input placeholder="Buscar por nombre, teléfono o código" value="${esc(clq)}" oninput="clq=this.value;pintaClientes()"><div id="clist"></div></div></details></div>`;
- o+=rulesForm(biz,biz.owner_edit);
+ o+=`</div>`+rulesForm(biz,biz.owner_edit)+`<div class="c"><h2>Historial</h2>${logs.map(l=>`<div class="log">${fmt(l.created_at)} – ${esc(l.msg)}</div>`).join('')||'<div class="m">Sin movimientos.</div>'}</div>`;
  return o+passCard()+payHtml();
 }
 async function buscar(){
@@ -508,10 +535,10 @@ function bizCard(b){
  <details class="sec"><summary>💳 Registrar pago</summary><div class="bd"><div class="row"><select id="pm_${id}"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select><select id="pt_${id}"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div><label>Monto cobrado</label><input id="pa_${id}" type="number" min="0" step="0.01" value="${b.monthly_price}"><button class="p" style="width:100%" onclick="pagar('${id}')">Registrar pago</button></div></details>
  <details class="sec"><summary>🧾 Historial de pagos</summary><div class="bd">${bp.map(p=>rowD(fmtD(p.paid_at),(p.method||'')+' · '+p.months+' mes'+(p.months===1?'':'es'),money(p.amount))).join('')||'<div class="m">Sin pagos todavía.</div>'}<div class="m" style="margin-top:10px"><b>Total pagado: ${money(tot)}</b> · Cliente desde el ${fmtD(b.created_at)}</div></div></details>
  <details class="sec"><summary>📊 Uso del negocio</summary><div class="bd"><div class="row"><div class="mini"><b>${cl}</b><span>Clientes</span></div><div class="mini"><b>${vm}</b><span>Visitas este mes</span></div></div><div class="row" style="margin-top:10px"><div class="mini"><b>${rd}</b><span>Premios canjeados</span></div><div class="mini"><b style="font-size:16px">${lg[0]?fmt(lg[0].created_at):'—'}</b><span>Último movimiento</span></div></div><div class="m" style="font-size:12px;margin-top:10px">Te sirve para ver quién lo usa de verdad y quién solo pagó el primer mes.</div></div></details>
- <details class="sec"><summary>📞 Contacto</summary><div class="bd"><label>Nombre del dueño</label><input id="f_oname_${id}" value="${esc(b.owner_name||'')}"><label>WhatsApp del dueño</label><input id="f_ophone_${id}" inputmode="tel" value="${esc(b.owner_phone||'')}"><a class="s" style="display:block;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--ac);color:var(--tx);text-decoration:none;font-weight:800;margin-top:10px" href="${esc(wa(b.owner_phone))}" target="_blank" rel="noopener">Abrir WhatsApp</a></div></details>
+ <details class="sec"><summary>📞 Contacto</summary><div class="bd"><label>Enlace para sus clientes (muestra su pantalla con su estilo y logo)</label><input readonly onclick="this.select()" value="${esc(location.origin+location.pathname+'?n='+id)}"><button class="s" style="width:100%;margin:6px 0 10px" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+location.pathname+'?n=${id}');say('Enlace copiado.',true);draw()">Copiar enlace</button><label>Nombre del dueño</label><input id="f_oname_${id}" value="${esc(b.owner_name||'')}"><label>WhatsApp del dueño</label><input id="f_ophone_${id}" inputmode="tel" value="${esc(b.owner_phone||'')}"><a class="s" style="display:block;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--ac);color:var(--tx);text-decoration:none;font-weight:800;margin-top:10px" href="${esc(wa(b.owner_phone))}" target="_blank" rel="noopener">Abrir WhatsApp</a></div></details>
  <details class="sec"><summary>🎯 Reglas, precio y datos</summary><div class="bd"><label>Nombre del negocio</label><input id="f_name_${id}" value="${esc(b.name)}"><label>Correo del dueño</label><input id="f_mail_${id}" value="${esc(b.owner_email||'')}"><label>Mensualidad ($)</label><input id="f_price_${id}" type="number" min="0" step="0.01" value="${b.monthly_price}">${rulesFields(b,true,id)}</div></details>
  <details class="sec"><summary>🎨 Colores y logo del negocio</summary><div class="bd"><div class="m">Elige el estilo según el tipo de negocio. El color primario y el secundario se pueden cambiar sin perder el estilo (imagen, fondos y tarjetas).</div>
- <input type="hidden" id="f_style_${id}" value="${esc(b.style||'pf')}"><div class="stchips" id="sty_${id}">${ORDER.map(k=>`<span class="stchip ${k===(b.style||'pf')?'on':''}" data-k="${k}" onclick="pickStyle('${id}','${k}')"><i style="background:linear-gradient(135deg,${STYLES[k].bg} 50%,${STYLES[k].ac} 50%)"></i>${STYLES[k].n}</span>`).join('')}</div>
+ <input type="hidden" id="f_style_${id}" value="${esc(b.style||'pf')}"><div class="stchips" id="sty_${id}">${ORDER.map(k=>`<span class="stchip ${k===(b.style||'pf')?'on':''}" data-k="${k}" onclick="pickStyle('${id}','${k}')"><i style="background-image:url(${heroImg({style:k})})"></i>${STYLES[k].n}</span>`).join('')}</div>
  <div class="row"><div><label>Color primario</label><input id="f_color_${id}" type="color" value="${okHex(b.color)&&b.color.toLowerCase()!=='#2f4bff'?b.color:st.ac}" style="height:46px;padding:4px"><div class="m" style="font-size:11px">Botones y pestañas</div></div><div><label>Color secundario</label><input id="f_color2_${id}" type="color" value="${okHex(b.color2)?b.color2:st.ac2}" style="height:46px;padding:4px"><div class="m" style="font-size:11px">Detalles, sellos y títulos</div></div></div>
  <button class="s" style="width:100%" onclick="pickStyle('${id}',$('f_style_${id}').value)">Volver a los colores del estilo</button>
  <label>Logo del negocio</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${lgmark({logo:b.logo_url,name:b.name},64)}<input type="file" id="lgf_${id}" accept="image/png,image/jpeg" style="display:none" onchange="subirLogo('${id}',this)"><button class="s" style="margin:0" onclick="$('lgf_${id}').click()">Subir logo</button>${b.logo_url?`<button class="s" style="margin:0" onclick="quitarLogo('${id}')">Quitar logo</button>`:''}</div>
