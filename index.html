@@ -262,13 +262,12 @@ const effB=()=>pvs?{style:pvs,color:STYLES[pvs].ac,color2:STYLES[pvs].ac2,logo:n
 function setPv(k){pvs=(k==='pf'||k===pvs)?null:k;draw()}
 function pvBar(){
  let e=$('pvs');if(!e){e=document.createElement('div');e.id='pvs';$('tabs').after(e)}
- if(!(user&&role==='admin'&&tab==='admin')){e.style.display='none';return}
- e.style.display='';e.innerHTML=`<details class="sec" ${pvs?'open':''} style="margin:10px 0"><summary>🎨 Ver toda la app con un estilo <span class="nw">VISTA</span></summary><div class="bd"><div class="m" style="font-size:12px">Cambia la página principal, cliente, negocio y admin para que veas cómo se ve cada estilo. Solo lo ves tú y no se guarda.</div><div class="stchips">${ORDER.map(k=>`<span class="stchip ${(pvs||'pf')===k?'on':''}" onclick="setPv('${k}')"><i style="background:linear-gradient(135deg,${STYLES[k].bg} 50%,${STYLES[k].ac} 50%)"></i><em>${STYLES[k].n}</em></span>`).join('')}</div></div></details>`;
-}
+ e.style.display='none';return}
 function draw(){
  if(pvs)look(effB());
  else if(tab==='negocio'&&role==='owner'&&biz)look({style:biz.style,color:biz.color,color2:biz.color2,logo:biz.logo_url});
  else if(tab==='cliente'&&seen&&!seen.suspended)look(seen);
+ else if(tab==='admin'&&role==='admin')look(null);
  else{const eb=effB();look(eb?{style:eb.style,color:eb.color,color2:eb.color2,logo:eb.logo}:null)}
  $('tabs').innerHTML=[['cliente','Cliente'],['negocio','Negocio'],['admin','Admin']].map(([t,l])=>`<button class="${t===tab?'on':''}" onclick="go('${t}')">${l}</button>`).join('');
  const m=msg?`<div class="msg ${msg.ok?'ok':'err'}" role="status">${esc(msg.t)}</div>`:'';
@@ -568,7 +567,7 @@ async function pickStyle(id,k){
  const s=STYLES[k]||STYLES.pf;$('f_style_'+id).value=k;$('f_color_'+id).value=s.ac;$('f_color2_'+id).value=s.ac2;
  document.querySelectorAll('#sty_'+id+' .stchip').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
  const{error}=await sb.from('businesses').update({style:k,color:s.ac,color2:s.ac2}).eq('id',id);
- openBiz=id;if(!error)pvs=(k==='pf')?null:k;say(error?'No se pudo aplicar el estilo: '+error.message:'Estilo '+s.n+' aplicado a toda la app y guardado para este negocio.',!error);await load();
+ openBiz=id;say(error?'No se pudo aplicar el estilo: '+error.message:'Estilo '+s.n+' guardado. Este negocio, sus clientes y su pantalla principal ya lo usan.',!error);await load();
 }
 async function guardar(id){
  const g=k=>v('f_'+k+'_'+id);
